@@ -160,10 +160,11 @@ AGENT_VAULT_RUN_ENV = "CLAUDE_PROFILE_AGENT_VAULT_RUN"
 # Tells the VM whether its credentials are brokered: "active" or "unavailable".
 AGENT_VAULT_STATE_ENV = "CLAUDE_SANDBOX_AGENT_VAULT"
 # The session lifetime unless the profile's TTL key sets one. Infisical can't extend a session,
-# so it has to outlast long launches. It also bounds the sessions the CLI can't revoke at exit:
-# one whose CLI was killed, or one still open when the Infisical login that revokes it lapsed
-# (the CLI never renews a login), which is why it isn't the CLI's own default, never.
-AGENT_VAULT_DEFAULT_TTL = "7d"
+# and a running claude can't take up a new one, so it has to outlast the launch, which ends
+# with its machine's boot at the latest. It still bounds the sessions the CLI can't revoke at
+# exit (its process killed, or no valid Infisical login when claude exits), which is why it
+# isn't the CLI's own default, never.
+AGENT_VAULT_DEFAULT_TTL = "90d"
 AGENT_VAULT_PREFLIGHT_TIMEOUT = 5.0
 # claude's own traffic skips the proxy: the Claude API, the OAuth hosts (claude 2.1.296
 # refreshes its token at platform.claude.com) and the Claude in Chrome bridge. Through it,
