@@ -470,12 +470,16 @@ hand.
   to run (it asks before the pre-flight), so the child runs there without asking again. The CLI
   mints the session with the user's Infisical login, checks the pin again, and revokes the session
   when its child exits, SIGHUP and SIGTERM included (checked with CLI 0.43.140). Infisical can't
-  extend a session (its `PATCH` sets only the label), and a new session is a new token, which the
-  proxy URLs claude and its children copied at start can't pick up, so the TTL has to outlast the
-  launch. `AGENT_VAULT_DEFAULT_TTL` is `7d`, not the CLI's default `never`, because the revoke at
-  exit uses the same login, which the CLI never renews (`JWT_AUTH_LIFETIME`, 10d by default): a
-  launch still running when that login lapses, or a CLI killed outright, leaves the session active
-  until the TTL runs out (checked with CLI 0.44.6). If the pre-flight fails, the launch
+  extend a session (its `PATCH` sets only the label and metadata), and a new session is a new
+  token, which the proxy URLs claude and its children copied at start can't pick up, so the TTL
+  has to outlast the launch. `AGENT_VAULT_DEFAULT_TTL` is `90d`: a launch ends with its machine's
+  boot at the latest, and hadron's longest uptime in 233 days of metrics was 42 days. At `7d`,
+  launches older than a week got a 403 for every proxied request, and the agent saw only "Proxy
+  refused to open a tunnel". It isn't the CLI's default `never`, because the TTL still ends the
+  sessions the CLI can't revoke: one whose CLI was killed (a hard reset), or one whose launch
+  exits while no Infisical login is valid. The CLI never renews a login (`JWT_AUTH_LIFETIME`, 10d
+  by default), but it loads the current one when it revokes, so a login renewed during the launch
+  still revokes (`revocationToken` in CLI 0.45.11). If the pre-flight fails, the launch
   goes ahead without the vault: a red banner, and in the VM `CLAUDE_SANDBOX_AGENT_VAULT=unavailable`
   plus `AGENT_VAULT_UNAVAILABLE_BRIEFING`. The child launch matches its own name in
   `AGENT_VAULT_RUN_ENV` (another profile's doesn't count, so a launch from inside a session mints

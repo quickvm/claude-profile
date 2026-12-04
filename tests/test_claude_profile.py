@@ -5033,7 +5033,7 @@ def test_agent_vault_launch_reruns_itself_under_the_cli(
         "--ca-fingerprint",
         AV_PIN,
         "--ttl",
-        "7d",
+        "90d",
         "--no-proxy",
         (
             ".anthropic.com,claude.ai,.claude.ai,claude.com,.claude.com,"
@@ -5099,7 +5099,7 @@ def test_agent_vault_fingerprint_case_does_not_matter(
 
 @pytest.mark.parametrize(
     ("value", "ttl"),
-    [("30d", "30d"), ("90m", "90m"), ("12h", "12h"), ("never", "never"), ("", "7d")],
+    [("30d", "30d"), ("90m", "90m"), ("12h", "12h"), ("never", "never"), ("", "90d")],
 )
 def test_agent_vault_ttl_key_sets_the_session_lifetime(
     profiles_base: Path, infisical_cli: Path, value: str, ttl: str
